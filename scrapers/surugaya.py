@@ -1,6 +1,7 @@
 import json
 import re
 
+import requests
 from bs4 import BeautifulSoup
 
 from . import common
@@ -123,6 +124,17 @@ def _parse_buy(html: str) -> list[dict]:
     return items
 
 
+def _error_message(exc: Exception) -> str:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None and exc.response.status_code == 403:
+        return (
+            "Suruga-ya sta rifiutando le richieste (403) da questo server: succede quando "
+            "l'app gira su un hosting cloud (l'IP del datacenter viene bloccato da Cloudflare), "
+            "mentre in locale sul tuo Mac funziona. Non è risolvibile lato codice senza un "
+            "proxy a pagamento."
+        )
+    return str(exc)
+
+
 def search(query: str) -> dict:
     result = {}
 
@@ -132,7 +144,7 @@ def search(query: str) -> dict:
         resp.raise_for_status()
         result["sell"] = {"items": _parse_sell(resp.text), "source_url": resp.url, "error": None}
     except Exception as exc:
-        result["sell"] = {"items": [], "source_url": sell_url, "error": str(exc)}
+        result["sell"] = {"items": [], "source_url": sell_url, "error": _error_message(exc)}
 
     buy_url = f"{BASE}/kaitori/search_buy"
     try:
@@ -147,6 +159,6 @@ def search(query: str) -> dict:
         resp.raise_for_status()
         result["buy"] = {"items": _parse_buy(resp.text), "source_url": resp.url, "error": None}
     except Exception as exc:
-        result["buy"] = {"items": [], "source_url": buy_url, "error": str(exc)}
+        result["buy"] = {"items": [], "source_url": buy_url, "error": _error_message(exc)}
 
     return result

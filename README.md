@@ -67,7 +67,7 @@ momento.
 | Sito | Vendita | 買取 (Acquisto) | Note |
 |---|---|---|---|
 | **Yuyu-tei** | ✅ | ✅ | Pagine pubbliche di ricerca, nessuna protezione anti-bot. |
-| **Suruga-ya** | ✅ | ✅ | Grande rivenditore generalista, sezione carte Pokémon. |
+| **Suruga-ya** | ⚠️ | ⚠️ | Grande rivenditore generalista, sezione carte Pokémon. Funziona da un IP residenziale (es. eseguendo l'app in locale sul Mac), ma **Cloudflare blocca con 403 le richieste dall'IP del datacenter Render** quando l'app gira online. Non risolvibile lato codice senza un proxy a pagamento. |
 | **Hareruya2** | ✅ | ✅ | Store Shopify + un catalogo JSON pubblico con vendita e acquisto insieme (`api.corp.hareruyamtg.com`), tenuto in cache 30 min perché pesa ~9MB. |
 | **HobbyStation** | ✅ | ✅ | `hobbystation-single.jp`, ricerca dedicata sia per vendita che per acquisto. |
 | **CardRush** | ❌ | ✅ | Il negozio di vendita (`cardrush-pokemon.jp`) è dietro una verifica anti-bot Cloudflare attiva e non è leggibile in automatico. I prezzi di acquisto arrivano invece dal loro sito di riferimento pubblico `cardrush.media`, che non ha questa protezione. |
