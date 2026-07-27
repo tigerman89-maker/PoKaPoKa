@@ -1,0 +1,9 @@
+.server.pid
+server.log
+launcher.log
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+*.app/

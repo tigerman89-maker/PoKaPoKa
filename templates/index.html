@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポケカ価格比較 — Confronto prezzi carte Pokémon</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Confronto prezzi carte Pokémon</h1>
+    <p class="subtitle">Cerca una carta (in giapponese) e confronta vendita e 買取 (acquisto) su Yuyu-tei, Suruga-ya, CardRush, Hareruya2 e HobbyStation.</p>
+  </header>
+
+  <form id="search-form">
+    <input id="query" type="text" placeholder="es. リザードンex" autocomplete="off" required>
+    <button type="submit">Cerca</button>
+  </form>
+
+  <p id="status" class="status" hidden></p>
+
+  <section id="sources-panel" class="sources-panel" hidden>
+    <h2>Fonti</h2>
+    <div id="sources-list" class="sources-list"></div>
+  </section>
+
+  <section id="results" class="results" hidden>
+    <div class="result-block">
+      <h2>Vendita — dal più economico</h2>
+      <div id="sell-grid" class="card-grid"></div>
+    </div>
+    <div class="result-block">
+      <h2>買取 (Acquisto) — dal più alto</h2>
+      <div id="buy-grid" class="card-grid"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>I prezzi sono presi in tempo reale dalle pagine di ricerca pubbliche dei singoli siti. Le carte vengono abbinate tra siti per numero+rarità quando disponibili, altrimenti per nome: verifica sempre che si tratti della stessa edizione/rarità prima di comprare o vendere.</p>
+  </footer>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
