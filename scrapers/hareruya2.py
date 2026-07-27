@@ -13,8 +13,33 @@ CACHE_TTL = 1800  # seconds - this is a ~9MB full-catalogue dump, not worth refe
 # (card number) is a separate JSON field.
 _TITLE_RE = re.compile(r"^(?P<name>[^(]+)\((?P<rarity>[^)]*)\)")
 
+# The full-catalogue JSON has no stock/availability field at all, so a sold
+# out listing's last-known sell_price would otherwise be shown as if it
+# were buyable right now (it isn't, and it'll change once restocked). The
+# search HTML *does* mark sold-out tiles, so it's fetched separately just to
+# build an exclusion set of titles - only for the sell side, since 在庫 is a
+# shop-stock concept that doesn't apply to what they're buying from you.
+_ITEM_SPLIT = re.compile(r'(?=<div class="card-wrapper product-card-wrapper)')
+_HTML_TITLE_RE = re.compile(r'class="card__heading h5"[^>]*>\s*([^<]+?)\s*</h3>', re.S)
+
 _lock = threading.Lock()
 _cache: dict = {"products": None, "fetched_at": 0.0}
+
+
+def _sold_out_titles(query: str) -> set[str]:
+    try:
+        resp = common.get(f"{BASE}/search", params={"q": query, "type": "product"})
+        resp.raise_for_status()
+    except Exception:
+        return set()  # can't confirm stock - don't block the sell results over it
+    titles = set()
+    for chunk in _ITEM_SPLIT.split(resp.text)[1:]:
+        if "SoldoutBadge" not in chunk:
+            continue
+        m = _HTML_TITLE_RE.search(chunk)
+        if m:
+            titles.add(m.group(1).strip())
+    return titles
 
 
 def _load_catalogue() -> list[dict]:
@@ -46,6 +71,8 @@ def search(query: str) -> dict:
         err = {"items": [], "source_url": JSON_URL, "error": str(exc)}
         return {"sell": err, "buy": err}
 
+    sold_out = _sold_out_titles(query)
+
     needle = query.lower()
     sell_items, buy_items = [], []
     for p in products:
@@ -65,7 +92,7 @@ def search(query: str) -> dict:
             "url": search_url,
         }
         sell_price = p.get("sell_price")
-        if sell_price:
+        if sell_price and title not in sold_out:
             sell_items.append({**base_item, "price": sell_price})
         buy_price = p.get("buy_price")
         if buy_price:

@@ -33,6 +33,7 @@ SOURCES = {
 }
 
 EMPTY_SIDE = {"items": [], "source_url": None, "error": None}
+MAX_RESULTS = 250
 
 
 def _match_key(item: dict) -> str:
@@ -161,8 +162,12 @@ def api_search():
             "query": query,
             "sources": sources,
             "ranked": {
-                "sell": sell_list[:40],
-                "buy": buy_list[:40],
+                "sell": sell_list[:MAX_RESULTS],
+                "buy": buy_list[:MAX_RESULTS],
+            },
+            "totals": {
+                "sell": len(sell_list),
+                "buy": len(buy_list),
             },
         }
     )

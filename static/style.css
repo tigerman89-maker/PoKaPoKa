@@ -153,6 +153,12 @@ button:disabled {
   margin-bottom: 0.8rem;
 }
 
+.result-count {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));

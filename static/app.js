@@ -6,6 +6,8 @@ const sourcesListEl = document.getElementById("sources-list");
 const resultsEl = document.getElementById("results");
 const sellGrid = document.getElementById("sell-grid");
 const buyGrid = document.getElementById("buy-grid");
+const sellCountEl = document.getElementById("sell-count");
+const buyCountEl = document.getElementById("buy-count");
 
 const yen = (n) => "¥" + n.toLocaleString("ja-JP");
 
@@ -100,16 +102,18 @@ function priceGroup(cls, label, entries) {
   return group;
 }
 
-function renderCards(grid, items) {
+function renderCards(grid, countEl, items, total) {
   grid.innerHTML = "";
   if (!items.length) {
     const p = document.createElement("p");
     p.className = "stat-sub";
     p.textContent = "Nessun risultato.";
     grid.appendChild(p);
+    countEl.textContent = "";
     return;
   }
   items.forEach((item, i) => grid.appendChild(buildCardTile(item, i === 0)));
+  countEl.textContent = items.length < total ? `(${items.length} di ${total})` : `(${total})`;
 }
 
 function sourceLink(label, side) {
@@ -173,8 +177,8 @@ form.addEventListener("submit", async (e) => {
     const data = await resp.json();
 
     renderSources(data.sources);
-    renderCards(sellGrid, data.ranked.sell);
-    renderCards(buyGrid, data.ranked.buy);
+    renderCards(sellGrid, sellCountEl, data.ranked.sell, data.totals.sell);
+    renderCards(buyGrid, buyCountEl, data.ranked.buy, data.totals.buy);
     resultsEl.hidden = false;
     setStatus("");
   } catch (err) {
